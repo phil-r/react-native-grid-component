@@ -1,7 +1,7 @@
 # :black_square_button: react-native-grid-component
 
 [![NPM version](http://img.shields.io/npm/v/react-native-grid-component.svg?style=flat)](https://www.npmjs.com/package/react-native-grid-component)
-[![CI](https://github.com/phil-r/react-native-grid-component/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/phil-r/react-native-grid-component/actions/workflows/ci.yml)
+[![CI](https://github.com/phil-r/react-native-grid-component/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/phil-r/react-native-grid-component/actions/workflows/ci.yml)
 
 Easy to use grid component for your [react-native](https://github.com/facebook/react-native/) project. Supports iOS and Android.
 
