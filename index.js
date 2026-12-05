@@ -3,52 +3,46 @@
  * https://github.com/phil-r/react-native-grid-component
  */
 
-import React, { Component } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
-import {
-  StyleSheet,
-  View,
-  Dimensions,
-  FlatList,
-  SectionList
-} from 'react-native';
+import { StyleSheet, View, FlatList, SectionList } from 'react-native';
 
-const { width } = Dimensions.get('window');
+// Keep __empty visible to callers, but only the private symbol marks grid padding.
+const padding = Symbol('padding');
 
-// http://stackoverflow.com/questions/8495687/split-array-into-chunks
-// I don't see the reason to take lodash.chunk for this
 const chunk = (arr, n) =>
   Array.from(Array(Math.ceil(arr.length / n)), (_, i) =>
     arr.slice(i * n, i * n + n)
   );
 
-const prepareData = ({ data, numColumns, itemsPerRow }) => {
-  const col = numColumns || itemsPerRow;
+const prepareData = (data, col) => {
   const missing = (col - (data.length % col)) % col;
   return [
     ...data,
-    ...Array.from(Array(missing)).map(() => ({ __empty: true }))
+    ...Array.from(Array(missing)).map(() => ({
+      __empty: true,
+      [padding]: true
+    }))
   ];
 };
 
-const prepareSectionedData = ({ data, numColumns, itemsPerRow }) => {
-  const col = numColumns || itemsPerRow;
+const prepareSectionedData = (data, col) => {
   if (Array.isArray(data)) {
     return data.map(row => ({
       ...row,
-      data: chunk(prepareData({ data: row.data, numColumns: col }), col)
+      data: chunk(prepareData(row.data, col), col)
     }));
   } else if (typeof data === 'object') {
     // support of v1
     return Object.keys(data).map(title => ({
       title,
-      data: chunk(prepareData({ data: data[title], numColumns: col }), col)
+      data: chunk(prepareData(data[title], col), col)
     }));
   }
   return [];
 };
 
-export default class Grid extends Component {
+export default class Grid extends React.Component {
   static propTypes = {
     itemsPerRow: PropTypes.number,
     numColumns: PropTypes.number,
@@ -65,42 +59,51 @@ export default class Grid extends Component {
     sections: false
   };
 
-  constructor(props) {
-    super(props);
-    if (props.sections === true) {
-      this.state = {
-        data: prepareSectionedData(this.props)
-      };
-    } else {
-      this.state = {
-        data: prepareData(this.props)
-      };
+  state = Grid.getDerivedStateFromProps(this.props, null);
+
+  static getDerivedStateFromProps(props, prevState) {
+    const source = props.data;
+    const columnProp =
+      props.numColumns == null || props.numColumns === 0
+        ? 'itemsPerRow'
+        : 'numColumns';
+    const columns = props[columnProp];
+    if (!Number.isInteger(columns) || columns < 1) {
+      throw new RangeError(`${columnProp} must be a positive integer`);
     }
+    const sectioned = props.sections === true;
+    if (
+      prevState &&
+      prevState.source === source &&
+      prevState.columns === columns &&
+      prevState.sectioned === sectioned
+    ) {
+      return null;
+    }
+    return {
+      source,
+      columns,
+      sectioned,
+      data: sectioned
+        ? prepareSectionedData(source, columns)
+        : prepareData(source, columns)
+    };
   }
 
-  static getDerivedStateFromProps(nextProps) {
-    if (nextProps.sections === true) {
-      return {
-        data: prepareSectionedData(nextProps)
-      };
-    } else {
-      return {
-        data: prepareData(nextProps)
-      };
+  _renderPlaceholder = index => {
+    if (this.props.renderPlaceholder) {
+      return this.props.renderPlaceholder(index);
     }
-  }
-
-  _renderPlaceholder = () => (
-    <View style={{ width: width / this.props.itemsPerRow }} />
-  );
+    const spacer = (
+      <View key={index} style={{ width: `${100 / this.state.columns}%` }} />
+    );
+    // A nested child array scopes its key separately from caller keys in this row.
+    return this.props.sections ? [spacer] : spacer;
+  };
 
   _renderItem = ({ item, index }) => {
-    if (item) {
-      if (typeof item === 'object' && item.__empty) {
-        // render a placeholder
-        if (this.props.renderPlaceholder) {
-          return this.props.renderPlaceholder(index);
-        }
+    if (item !== null && item !== undefined) {
+      if (typeof item === 'object' && item[padding]) {
         return this._renderPlaceholder(index);
       }
       return this.props.renderItem(item, index);
@@ -109,21 +112,15 @@ export default class Grid extends Component {
 
   _renderRow = ({ item }) => (
     <View style={styles.row}>
-      {item.map((item, i) => {
-        if (item) {
-          return this.props.renderItem(item, i);
-        }
-        // render a placeholder
-        if (this.props.renderPlaceholder) {
-          return this.props.renderPlaceholder(i);
-        }
-        return this._renderPlaceholder(i);
-      })}
+      {item.map((item, index) =>
+        item === null || item === undefined
+          ? this._renderPlaceholder(index)
+          : this._renderItem({ item, index })
+      )}
     </View>
   );
 
   render() {
-    // TODO: find a better way to filter props that we pass to ListView
     /* eslint-disable no-unused-vars */
     const {
       renderPlaceholder,
@@ -132,28 +129,32 @@ export default class Grid extends Component {
       sections,
       style,
       data,
-      numColumns, // To depricate itemsPerRow
+      numColumns,
       ...props
     } = this.props;
     /* eslint-enable no-unused-vars */
 
+    const { columns } = this.state;
+
+    // Fresh render adapters let pure list cells see new callbacks with cached data.
     return (
       <View style={styles.container}>
         {sections ? (
           <SectionList
             {...props}
             sections={this.state.data}
-            numColumns={numColumns || itemsPerRow}
+            numColumns={columns}
             style={[styles.list, style]}
-            renderItem={this._renderRow}
+            renderItem={info => this._renderRow(info)}
           />
         ) : (
           <FlatList
+            key={columns}
             {...props}
             data={this.state.data}
-            numColumns={numColumns || itemsPerRow}
+            numColumns={columns}
             style={[styles.list, style]}
-            renderItem={this._renderItem}
+            renderItem={info => this._renderItem(info)}
           />
         )}
       </View>

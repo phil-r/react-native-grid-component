@@ -1,11 +1,18 @@
 {
   "name": "react-native-grid-component",
-  "version": "2.0.1",
+  "version": "3.0.0",
   "description": "React native grid component",
   "main": "index.js",
+  "packageManager": "bun@1.4.5",
+  "files": [
+    "index.js",
+    "CHANGELOG.md"
+  ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 0",
-    "lint": "eslint --ignore-path .gitignore **/*.js"
+    "test": "bun test",
+    "lint": "oxlint --deny-warnings *.js example/*.js",
+    "format": "bun fmt *.js example/*.js",
+    "format:check": "bun run format --check"
   },
   "repository": {
     "type": "git",
@@ -29,28 +36,15 @@
   },
   "homepage": "https://github.com/phil-r/react-native-grid-component#readme",
   "peerDependencies": {
-    "react": ">=16.3.0",
-    "react-native": ">=0.55.0"
+    "react": ">=19.3.0",
+    "react-native": ">=0.88.0"
   },
   "devDependencies": {
-    "babel-eslint": "^10.0.0",
-    "eslint": "^6.0.1",
-    "eslint-config-prettier": "^6.0.0",
-    "eslint-plugin-prettier": "^3.0.0",
-    "eslint-plugin-react": "^7.7.0",
-    "husky": "^3.0.0",
-    "prettier": "^1.11.1",
-    "pretty-quick": "^2.0.0"
+    "oxlint": "^1.96.0",
+    "react": "^19.3.1",
+    "yoga-layout": "3.2.1"
   },
   "dependencies": {
     "prop-types": "^15.5.10"
-  },
-  "prettier": {
-    "singleQuote": true
-  },
-  "husky": {
-    "hooks": {
-      "pre-commit": "pretty-quick --staged"
-    }
   }
 }

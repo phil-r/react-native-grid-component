@@ -1,19 +1,18 @@
 {
-  "main": "node_modules/expo/AppEntry.js",
+  "name": "react-native-grid-component-example",
+  "private": true,
+  "packageManager": "bun@1.4.5",
+  "main": "index.js",
   "scripts": {
+    "install-grid": "bun pm pack --cwd=.. --quiet --filename example/react-native-grid-component-local.tgz && bun add --no-save ./react-native-grid-component-local.tgz",
     "start": "expo start",
     "android": "expo start --android",
-    "ios": "expo start --ios",
-    "eject": "expo eject"
+    "ios": "expo start --ios"
   },
   "dependencies": {
-    "expo": "^35.0.0",
-    "react": "16.8.3",
-    "react-native": "https://github.com/expo/react-native/archive/sdk-35.0.0.tar.gz",
-    "react-native-grid-component": "^2.0.1"
-  },
-  "devDependencies": {
-    "babel-preset-expo": "^7.0.0"
-  },
-  "private": true
+    "expo": "58.1.1",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1"
+  }
 }

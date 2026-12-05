@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.0.0] - 2026-12-05
+
+- **Breaking:** Requires React Native 0.88 or later and React 19.3 or later.
+- The grid reuses prepared rows. When updating items, pass a new outer `data` array (or object for legacy sections), even if only one section changed.
+- The effective column count must be a positive integer. `numColumns={0}` still falls back to `itemsPerRow` (default `3`). Changing the count in flat mode remounts the list and resets its scroll position.
+- `renderItem` now receives values such as `0`, `false`, and `''`, as well as records with an `__empty` field.
+- In a section's last row, `renderPlaceholder` receives the column index for each missing item. Default placeholders take up one column of the current row width, including after a resize.
+
 ## [2.0.0] - 2019-05-18
 
 - `FlatList` and `SectionList` are used now 🎉
